@@ -1,0 +1,38 @@
+version: "3.9"
+services:
+  app:
+    build:
+      context: .
+      target: deps   # just install deps, no build yet
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+    command: npm run dev
+    develop:
+      watch:
+        - action: sync
+          path: ./web
+          target: /src/web
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: package.json
+  
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mydb
+    ports:
+      - "51214:5432"   # optional, allows you to connect from your host
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
